@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    蕾忍2 建筑师黑屏修复
+    - 只依赖游戏自带的 sts2.dll 和 0Harmony.dll，不需要 Godot 编辑器
+    - 编译产物 LexNinja2HolyHotfix.dll + LexNinja2HolyHotfix.json 即可被游戏识别
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <AssemblyName>LexNinja2HolyHotfix</AssemblyName>
+    <RootNamespace>LexNinja2HolyHotfix</RootNamespace>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Build\**;bin\**;obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- 游戏路径由构建命令传入，不写死任何作者电脑的盘符：
+       dotnet build LexNinja2HolyHotfix.csproj -c Release -p:Sts2Dir="<游戏目录>" -->
+  <PropertyGroup>
+    <Sts2Dir Condition="'$(Sts2Dir)' == ''">$(STS2_GAME_DIR)</Sts2Dir>
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(Sts2DataDir)\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

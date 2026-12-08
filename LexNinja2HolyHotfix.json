@@ -1,0 +1,11 @@
+{
+  "id": "LexNinja2HolyHotfix",
+  "name": "蕾忍2 建筑师黑屏修复",
+  "author": "Ryukosama",
+  "description": "修复蕾忍2（LexNinja2）在非战斗扣血时抛出空引用、导致打完第 4 层 BOSS 进入建筑师前永久黑屏的问题。不修改蕾忍2 或其它模组的文件；蕾忍2 自行修复后本模组自动变成空操作。",
+  "version": "1.0.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "min_game_version": "0.111.0"
+}

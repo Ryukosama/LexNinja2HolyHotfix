@@ -1,0 +1,17 @@
+# Generated output
+bin/
+obj/
+Build/
+*.pck
+*.dll
+*.pdb
+*.log
+
+# Local caches and temporary files
+.work/
+.preview/
+.backup/
+*.tmp
+*.bak
+*.orig
+__pycache__/
