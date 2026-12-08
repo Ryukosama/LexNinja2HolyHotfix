@@ -88,4 +88,5 @@ dotnet build LexNinja2HolyHotfix.csproj -c Release -p:Sts2Dir="<游戏目录>"
 ## 源码与反馈
 
 - GitHub：https://github.com/Ryukosama/LexNinja2HolyHotfix
-- 创意工坊：上传后补充
+- 创意工坊：https://steamcommunity.com/sharedfiles/filedetails/?id=3852742042
+- 遇到问题请在 GitHub Issues 或创意工坊留言，并附上 `godot.log` 里相关的报错行。

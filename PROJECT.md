@@ -104,5 +104,10 @@
 ## 发布
 
 - GitHub Release：`https://github.com/Ryukosama/LexNinja2HolyHotfix/releases/tag/v1.0.0`
-- Steam 创意工坊：待上传后填写
-- 创意工坊可见性：public
+  - 资产：`LexNinja2HolyHotfix-v1.0.0.zip`、`LexNinja2HolyHotfix.dll`、`LexNinja2HolyHotfix.json`
+- Steam 创意工坊：`3852742042` — `https://steamcommunity.com/sharedfiles/filedetails/?id=3852742042`
+- 创意工坊状态：`visibility 0`（公开），2026-12-08 上传
+- 创意工坊语言：简体中文；标签：QoL
+- 创意工坊依赖：LexNinja2（`3747530622`）
+- 更新时使用本地工作区 `Build\workshop\LexNinja2HolyHotfix\mod_id.txt`，或传 `-i 3852742042`
+- 上传备注：`ModUploader workshop.json` 的 `dependencies` 必须写成数字数组（`[3747530622]`），写成字符串会报 “parsing the workshop config”。
