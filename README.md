@@ -1,6 +1,6 @@
-# 蕾忍2 建筑师黑屏修复
+# 蕾忍2 × GensokyoSpire 非战斗扣血黑屏修复
 
-修复 **蕾忍2（LexNinja2）** 与 **GensokyoSpire（幻想乡尖塔）** 一起使用时，打完第 4 层「心像迷宫」BOSS、进入建筑师之前卡在全黑画面无法继续的问题。
+修复 **蕾忍2（LexNinja2）** 与 **GensokyoSpire** 一起使用时，打完第 4 层「心像迷宫」BOSS、进入建筑师之前卡在全黑画面无法继续的问题。
 
 - 游戏版本：0.114.0（构建与验证版本）
 - 相关模组：LexNinja2 v3.1.2、GensokyoSpire v0.9.1
@@ -10,13 +10,15 @@
 
 打完第 4 层 BOSS（本局为 `GENSOKYOSPIRE-KOISHI_BOSS`）后点击「前进」，画面淡出到全黑后不再恢复，只能结束进程。读档重进、再点一次「前进」仍会黑屏，100% 复现。
 
-## 原因
+## 原因：非战斗扣血和这两个模组的关系
 
-不是游戏本体或存档损坏，而是蕾忍2 的 `HolySingleton.AfterDamageGiven` 在非战斗状态下空引用。
+| 角色 | 来源 | 做了什么 |
+|---|---|---|
+| 崩点 | 蕾忍2 | `HolySingleton.AfterDamageGiven` 在**非战斗状态**被伤害钩子调用时，第一行无条件读取 `CurrentCombatState.Players[0]`；该值只在战斗中才有（游戏源码注释：*Only set when we are in combat*），于是抛 `NullReferenceException` |
+| 场景 | GensokyoSpire | 第 4 层「心像迷宫」打完后，最后一幕换幕不经过地图，直接进入建筑师事件房；建筑师是 `EventLayoutType.Combat` 事件，内部战斗状态已经生成，但 `CurrentCombatState` 仍为 null |
+| 扳机 | 非战斗扣血 | 本局是每日挑战，带 `Terminal` 词条；它在进入建筑师时扣 1 点最大生命，派发 `Hook.AfterDamageGiven`，正好踩中蕾忍2 的空引用 |
 
-这个方法第一行无条件读取 `CurrentCombatState.Players[0]`，但 `CurrentCombatState` 只在战斗中才有值（游戏源码注释：*Only set when we are in combat*）。只要非战斗状态下的扣血 / 扣最大生命走到这个钩子，就会抛 `NullReferenceException`。
-
-第 4 层心像迷宫打完后，换幕直接进入建筑师事件房。建筑师是 `EventLayoutType.Combat` 的事件，内部战斗状态已经生成，但 `CurrentCombatState` 仍为 null；本局是每日挑战，带 `Terminal` 词条，它会在进入房间时扣 1 点最大生命，正好派发了伤害钩子：
+三者叠加，就是这次黑屏：**蕾忍2 的空引用 → 换幕协程中断 → 画面停在淡出后的黑屏**。
 
 ```text
 RunManager.EnterNextAct()
@@ -28,9 +30,7 @@ RunManager.EnterNextAct()
  └─ FadeIn()                     ← 永远执行不到
 ```
 
-异常打断了换幕协程，`FadeIn()` 永远等不到，所以画面永久停在黑幕上。
-
-> 只有非战斗扣血真的发生时才会走到这条路。普通对局里没有这类词条或效果就不会触发；但如果日志里出现同一条 `NullReferenceException`，本补丁同样能兜住。
+> 补丁只处理蕾忍2 这一处空引用。只要是非战斗扣血触发的同类崩溃（不限于第 4 层心像迷宫），本补丁同样能兜住；普通对局里没有这类扣血就不会触发。
 
 ## 这个补丁做了什么
 
@@ -53,7 +53,7 @@ RunManager.EnterNextAct()
        LexNinja2HolyHotfix.dll
    ```
 
-3. 启动游戏，在模组列表中启用「蕾忍2 建筑师黑屏修复」。
+3. 启动游戏，在模组列表中启用「蕾忍2 × GensokyoSpire 非战斗扣血黑屏修复」。
 
 卸载：删除该文件夹即可。本模组没有硬依赖，不装 GensokyoSpire 也能加载；但没有第 4 层心像迷宫时不会遇到这个黑屏。
 
@@ -66,7 +66,7 @@ RunManager.EnterNextAct()
 [INFO] [DanmakuSpire] [EventPatches] 事件房已打开：THE_ARCHITECT
 ```
 
-进入事件时最大生命从 146 变成 145，正好是 `Terminal` 词条扣的 1 点，说明触发崩溃的那段流程确实执行了，只是异常被兜住。
+进入事件时最大生命从 146 变成 145，正好是 `Terminal` 词条扣的 1 点，说明触发崩溃的那段扣血确实执行了，只是异常被兜住。
 
 ## 构建
 

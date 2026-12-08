@@ -1,4 +1,4 @@
-# 蕾忍2 建筑师黑屏修复 / LexNinja2HolyHotfix
+# 蕾忍2 × GensokyoSpire 非战斗扣血黑屏修复 / LexNinja2HolyHotfix
 
 - 模组 ID：`LexNinja2HolyHotfix`
 - 作者：Ryukosama
@@ -9,6 +9,14 @@
 ## 目标
 
 修复 LexNinja2（蕾忍2）与 GensokyoSpire（幻想乡尖塔）同时启用时，打完第 4 层「心像迷宫」BOSS、进入建筑师前永久黑屏的问题。
+
+三者的关系（对外文案的核心结构）：
+
+| 角色 | 来源 | 作用 |
+|---|---|---|
+| 崩点 | 蕾忍2 | 非战斗状态下被伤害钩子调用时读取 `CurrentCombatState`，空引用 |
+| 场景 | GensokyoSpire 第 4 层心像迷宫 | 打完 BOSS 后换幕直接进入建筑师事件房，内部战斗状态已生成但 `CurrentCombatState` 仍为 null |
+| 扳机 | 非战斗扣血（本局为每日挑战 `Terminal` 词条） | 进入建筑师时扣 1 点最大生命，派发 `Hook.AfterDamageGiven`，踩中蕾忍2 的空引用 |
 
 触发链：
 
@@ -111,3 +119,4 @@
 - 创意工坊依赖：LexNinja2（`3747530622`）
 - 更新时使用本地工作区 `Build\workshop\LexNinja2HolyHotfix\mod_id.txt`，或传 `-i 3852742042`
 - 上传备注：`ModUploader workshop.json` 的 `dependencies` 必须写成数字数组（`[3747530622]`），写成字符串会报 “parsing the workshop config”。
+- 2026-12-08：标题与说明更新为「蕾忍2 × GensokyoSpire 非战斗扣血黑屏修复」，写明非战斗扣血与两个模组的关系；Release 的 JSON/zip 同步替换，版本号保持 1.0.0（仅元数据变更）。
